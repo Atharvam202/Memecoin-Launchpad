@@ -1,35 +1,49 @@
+'use client'
+
 import { ethers } from "ethers"
 
 function List({ toggleCreate, fee, provider, factory }) {
-  async function listHandler(form) {
+  async function listHandler(e) {
+    e.preventDefault()
+
+    const form = new FormData(e.target)
     const name = form.get("name")
     const ticker = form.get("ticker")
 
-    const signer = await provider.getSigner()
+    try {
+      const signer = await provider.getSigner() // v6 syntax
 
-    const transaction = await factory.connect(signer).create(name, ticker, { value: fee })
-    await transaction.wait()
+      const factoryWithSigner = factory.connect(signer)
 
-    toggleCreate()
+      const tx = await factoryWithSigner.create(name, ticker, {
+        value: fee
+      })
+
+      await tx.wait()
+      toggleCreate()
+    } catch (err) {
+      console.error("Listing failed:", err)
+      alert("Listing failed! Check console for details.")
+    }
   }
 
   return (
     <div className="list">
-      <h2>list new token</h2>
+      <h2>List New Token</h2>
 
       <div className="list__description">
-        <p>fee: {ethers.formatUnits(fee, 18)} ETH</p>
+        <p>Fee: {ethers.formatEther(fee)} ETH</p>
       </div>
 
-      <form action={listHandler}>
-        <input type="text" name="name" placeholder="name" />
-        <input type="text" name="ticker" placeholder="ticker" />
-        <input type="submit" value="[ list ]" />
+      <form onSubmit={listHandler}>
+        <input type="text" name="name" placeholder="Name" required />
+        <input type="text" name="ticker" placeholder="Ticker" required />
+        <input type="submit" value="[ List ]" />
       </form>
 
-      <button onClick={toggleCreate} className="btn--fancy">[ cancel ]</button>
+      <button onClick={toggleCreate} className="btn--fancy">[ Cancel ]</button>
     </div>
-  );
+  )
 }
 
-export default List;
+export default List

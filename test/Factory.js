@@ -3,26 +3,20 @@ const { expect } = require("chai")
 const { ethers } = require("hardhat")
 
 describe("Factory", function () {
-  // Factory contract variables
   const FEE = ethers.parseUnits("0.01", 18)
 
   async function deployFactoryFixture() {
-    // Get accounts
     const [deployer, creator, buyer] = await ethers.getSigners()
 
-    // Deploy factory
     const Factory = await ethers.getContractFactory("Factory")
     const factory = await Factory.deploy(FEE)
 
-    // Create token
     const transaction = await factory.connect(creator).create("DAPP Uni", "DAPP", { value: FEE })
     await transaction.wait()
 
-    // Get token address
     const tokenAddress = await factory.tokens(0)
     const token = await ethers.getContractAt("Token", tokenAddress)
 
-    // Return values
     return { factory, token, deployer, creator, buyer }
   }
 
@@ -32,7 +26,6 @@ describe("Factory", function () {
     const AMOUNT = ethers.parseUnits("10000", 18)
     const COST = ethers.parseUnits("1", 18)
 
-    // Buy tokens
     const transaction = await factory.connect(buyer).buy(await token.getAddress(), AMOUNT, { value: COST })
     await transaction.wait()
 
@@ -103,7 +96,6 @@ describe("Factory", function () {
 
       const balance = await ethers.provider.getBalance(await factory.getAddress())
 
-      // Remember the fee to initially create the token + someone who bought
       expect(balance).to.equal(FEE + COST)
     })
 
@@ -142,7 +134,6 @@ describe("Factory", function () {
     it("Sale should be closed and successfully deposits", async function () {
       const { factory, token, creator, buyer } = await loadFixture(buyTokenFixture)
 
-      // Buy tokens again to reach target
       const buyTx = await factory.connect(buyer).buy(await token.getAddress(), AMOUNT, { value: COST })
       await buyTx.wait()
 
